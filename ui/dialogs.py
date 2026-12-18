@@ -1,6 +1,5 @@
 from PyQt6.QtWidgets import QMessageBox, QWidget
 
-# Окно уведомления об ошибке
 def show_error(parent: QWidget | None, text: str, title: str = "Ошибка") -> None:
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Icon.Critical)
@@ -10,7 +9,7 @@ def show_error(parent: QWidget | None, text: str, title: str = "Ошибка") -
     box.setDefaultButton(ok_btn)
     box.exec()
 
-# Модальное окно подтверждения операции
+
 def confirm_action(parent: QWidget | None, text: str, title: str = "Подтверждение") -> bool:
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Icon.Warning)

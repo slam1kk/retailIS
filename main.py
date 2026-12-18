@@ -3,10 +3,12 @@ from PyQt6.QtWidgets import QApplication
 import config
 from ui.login_window import LoginWindow
 from ui.main_window import MainWindow
+from ui.styles import APP_QSS
 
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(config.APP_TITLE)
+    app.setStyleSheet(APP_QSS)
 
     while True:
         login_dialog = LoginWindow()
@@ -19,6 +21,7 @@ def main() -> int:
 
         if not window.logout_requested:
             return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
