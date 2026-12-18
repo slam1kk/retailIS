@@ -39,7 +39,6 @@ class ProductDialog(QDialog):
         self.setWindowTitle("Редактирование товара" if product else "Новый товар")
         self.setFixedWidth(440)
         self.setModal(True)
-
         self._build_ui(categories, units)
         if product:
             self._fill_form(product)
@@ -48,49 +47,39 @@ class ProductDialog(QDialog):
         layout = QVBoxLayout(self)
         form = QFormLayout()
         form.setSpacing(10)
-
         self.article_input = QLineEdit()
         self.article_input.setPlaceholderText("Например, M-2001")
         form.addRow("Артикул:", self.article_input)
-
         self.barcode_input = QLineEdit()
         self.barcode_input.setPlaceholderText("13 цифр (EAN-13)")
         self.barcode_input.setMaxLength(13)
         form.addRow("Штрихкод (EAN-13):", self.barcode_input)
-
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText("Наименование товара")
         form.addRow("Наименование:", self.name_input)
-
         self.category_combo = QComboBox()
         for cat in categories:
             self.category_combo.addItem(cat["category_name"], cat["category_id"])
         form.addRow("Категория:", self.category_combo)
-
         self.unit_combo = QComboBox()
         for unit in units:
             self.unit_combo.addItem(f"{unit['unit_symbol']} ({unit['unit_name']})", unit["unit_id"])
         form.addRow("Единица измерения:", self.unit_combo)
-
         self.price_input = QDoubleSpinBox()
         self.price_input.setRange(0.0, 9999999.99)
         self.price_input.setDecimals(2)
         self.price_input.setSuffix(" ₽")
         form.addRow("Розничная цена:", self.price_input)
-
         self.min_stock_input = QDoubleSpinBox()
         self.min_stock_input.setRange(0.0, 999999.999)
         self.min_stock_input.setDecimals(3)
         form.addRow("Минимальный лимит:", self.min_stock_input)
-
         self.stock_input = QDoubleSpinBox()
         self.stock_input.setRange(0.0, 999999.999)
         self.stock_input.setDecimals(3)
         stock_label = "Остаток на складе:" if self.product else "Начальный остаток:"
         form.addRow(stock_label, self.stock_input)
-
         layout.addLayout(form)
-
         buttons = QHBoxLayout()
         buttons.addStretch()
         cancel_btn = QPushButton("Отмена")
@@ -110,11 +99,9 @@ class ProductDialog(QDialog):
         self.price_input.setValue(float(product["retail_price"]))
         self.min_stock_input.setValue(float(product["min_stock"]))
         self.stock_input.setValue(float(product["stock_qty"]))
-
         cat_idx = self.category_combo.findData(product["category_id"])
         if cat_idx >= 0:
             self.category_combo.setCurrentIndex(cat_idx)
-
         unit_idx = self.unit_combo.findData(product["unit_id"])
         if unit_idx >= 0:
             self.unit_combo.setCurrentIndex(unit_idx)
@@ -123,7 +110,6 @@ class ProductDialog(QDialog):
         article = self.article_input.text().strip()
         barcode = self.barcode_input.text().strip()
         name = self.name_input.text().strip()
-
         if not article or not name:
             show_error(self, "Заполните поля «Артикул» и «Наименование».")
             return
@@ -133,7 +119,6 @@ class ProductDialog(QDialog):
         if self.category_combo.currentData() is None or self.unit_combo.currentData() is None:
             show_error(self, "Выберите категорию и единицу измерения.")
             return
-        
         self.accept()
 
     def get_data(self) -> dict:
@@ -147,7 +132,7 @@ class ProductDialog(QDialog):
             "category_id": int(self.category_combo.currentData()),
             "unit_id": int(self.unit_combo.currentData()),
         }
-    
+
 class NumericTableItem(QTableWidgetItem):
     def __init__(self, text: str, sort_value: float):
         super().__init__(text)
@@ -157,7 +142,7 @@ class NumericTableItem(QTableWidgetItem):
         if isinstance(other, NumericTableItem):
             return self._sort_value < other._sort_value
         return super().__lt__(other)
-    
+
 class CatalogTab(QWidget):
     def __init__(self, user: dict, parent=None):
         super().__init__(parent)
@@ -166,7 +151,6 @@ class CatalogTab(QWidget):
         self.products: list[dict] = []
         self.categories: list[dict] = []
         self.units: list[dict] = []
-
         self._build_ui()
         self.reload_all()
 
@@ -174,40 +158,31 @@ class CatalogTab(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 12, 12, 10)
         layout.setSpacing(10)
-
         toolbar = QHBoxLayout()
         toolbar.setSpacing(8)
-
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Поиск по наименованию или артикулу")
         self.search_input.setMinimumWidth(260)
         self.search_input.textChanged.connect(self.load_products)
         toolbar.addWidget(self.search_input)
-
         self.category_filter = QComboBox()
         self.category_filter.setMinimumWidth(190)
         self.category_filter.currentIndexChanged.connect(self.load_products)
         toolbar.addWidget(self.category_filter)
-
         toolbar.addStretch()
-
         self.add_btn = QPushButton("Добавить")
         self.edit_btn = QPushButton("Изменить")
         self.delete_btn = QPushButton("Удалить")
-
         self.add_btn.clicked.connect(self._on_add)
         self.edit_btn.clicked.connect(self._on_edit)
         self.delete_btn.clicked.connect(self._on_delete)
-
         self.add_btn.setEnabled(self.is_admin)
         self.edit_btn.setEnabled(self.is_admin)
         self.delete_btn.setEnabled(self.is_admin)
-
         toolbar.addWidget(self.add_btn)
         toolbar.addWidget(self.edit_btn)
         toolbar.addWidget(self.delete_btn)
         layout.addLayout(toolbar)
-
         self.table = QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(
             ["Артикул", "Наименование", "Категория", "Цена", "Остаток", "Статус"]
@@ -218,7 +193,6 @@ class CatalogTab(QWidget):
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.setSortingEnabled(True)
-
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
@@ -226,12 +200,9 @@ class CatalogTab(QWidget):
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
-
         if self.is_admin:
             self.table.doubleClicked.connect(self._on_edit)
-
         layout.addWidget(self.table)
-
         self.footer_label = QLabel("")
         self.footer_label.setStyleSheet("color: #6b7280; font-size: 12px;")
         layout.addWidget(self.footer_label)
@@ -243,7 +214,6 @@ class CatalogTab(QWidget):
         except pymysql.MySQLError as exc:
             show_error(self, f"Не удалось загрузить справочники из БД: {exc}")
             return
-        
         current_cat = self.category_filter.currentData()
         self.category_filter.blockSignals(True)
         self.category_filter.clear()
@@ -254,7 +224,6 @@ class CatalogTab(QWidget):
         if idx >= 0:
             self.category_filter.setCurrentIndex(idx)
         self.category_filter.blockSignals(False)
-
         self.load_products()
 
     def load_products(self) -> None:
@@ -265,39 +234,30 @@ class CatalogTab(QWidget):
         except pymysql.MySQLError as exc:
             show_error(self, f"Ошибка загрузки каталога товаров: {exc}")
             return
-        
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(self.products))
-
         for row, p in enumerate(self.products):
             article_item = QTableWidgetItem(p["article"])
             article_item.setData(Qt.ItemDataRole.UserRole, p["product_id"])
-
             name_item = QTableWidgetItem(p["product_name"])
             cat_item = QTableWidgetItem(p["category_name"])
-
             price_item = NumericTableItem(_format_price(p["retail_price"]), float(p["retail_price"]))
             price_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-
             qty_text = f"{_format_qty(p['stock_qty'])} {p['unit_symbol']}"
             qty_item = NumericTableItem(qty_text, float(p["stock_qty"]))
             qty_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-
             is_deficit = Decimal(str(p["stock_qty"])) <= Decimal(str(p["min_stock"]))
             status_item = QTableWidgetItem("дефицит" if is_deficit else "")
             status_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             if is_deficit:
                 status_item.setForeground(QColor("#b91c1c"))
-
             self.table.setItem(row, 0, article_item)
             self.table.setItem(row, 1, name_item)
             self.table.setItem(row, 2, cat_item)
             self.table.setItem(row, 3, price_item)
             self.table.setItem(row, 4, qty_item)
             self.table.setItem(row, 5, status_item)
-
         self.table.setSortingEnabled(True)
-
         if self.is_admin:
             self.footer_label.setText(f"Найдено позиций: {len(self.products)}")
         else:
@@ -318,7 +278,7 @@ class CatalogTab(QWidget):
             if p["product_id"] == product_id:
                 return p
         return None
-    
+
     def _on_add(self) -> None:
         dialog = ProductDialog(self.categories, self.units, parent=self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
@@ -346,7 +306,7 @@ class CatalogTab(QWidget):
             show_error(self, f"Не удалось изменить товар: {msg}")
             return
         self.load_products()
-        
+
     def _on_delete(self) -> None:
         product = self._get_selected_product()
         if not product:

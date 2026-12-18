@@ -11,9 +11,12 @@ from PyQt6.QtWidgets import (
 )
 
 import config
+from ui.analytics_tab import AnalyticsTab
 from ui.cashier_tab import CashierTab
 from ui.catalog_tab import CatalogTab
+from ui.deliveries_tab import DeliveriesTab
 from ui.dialogs import confirm_action
+from ui.references_tab import ReferencesTab
 from ui.sales_tab import SalesTab
 
 class MainWindow(QMainWindow):
@@ -37,29 +40,25 @@ class MainWindow(QMainWindow):
         main_layout.setSpacing(0)
 
         self.tabs = QTabWidget()
+
         self.catalog_tab = CatalogTab(self.user)
         self.cashier_tab = CashierTab(self.user, on_data_changed=self._on_data_changed)
         self.sales_tab = SalesTab(self.user, on_data_changed=self._on_data_changed)
+
         self.tabs.addTab(self.catalog_tab, "Каталог товаров")
         self.tabs.addTab(self.cashier_tab, "Касса")
         self.tabs.addTab(self.sales_tab, "Журнал чеков")
+
         if self.is_admin:
-            self.tabs.addTab(
-                self._create_placeholder("Поставки", "Накладные и спецификации будут добавлены в коммите 4."),
-                "Поставки",
+            self.deliveries_tab = DeliveriesTab(self.user, on_data_changed=self._on_data_changed)
+            self.references_tab = ReferencesTab(
+                self.user,
+                on_categories_changed=self.catalog_tab.reload_all,
             )
-            self.tabs.addTab(
-                self._create_placeholder(
-                    "Справочники", "Категории, поставщики и сотрудники будут добавлены в коммите 4."
-                ),
-                "Справочники",
-            )
-            self.tabs.addTab(
-                self._create_placeholder(
-                    "Аналитика и отчеты", "Отчеты и экспорт будут добавлены в коммите 5."
-                ),
-                "Аналитика и отчеты",
-            )
+            self.analytics_tab = AnalyticsTab(self.user)
+            self.tabs.addTab(self.deliveries_tab, "Поставки")
+            self.tabs.addTab(self.references_tab, "Справочники")
+            self.tabs.addTab(self.analytics_tab, "Аналитика и отчеты")
 
         corner = QWidget()
         corner_layout = QHBoxLayout(corner)
@@ -87,22 +86,6 @@ class MainWindow(QMainWindow):
         if message:
             self.status_bar.showMessage(message, 5000)
 
-    def _create_placeholder(self, heading: str, text: str) -> QWidget:
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        title = QLabel(heading)
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        title.setStyleSheet("font-size: 16px; font-weight: bold;")
-        layout.addWidget(title)
-
-        subtitle = QLabel(text)
-        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        subtitle.setStyleSheet("color: #6b7280;")
-        layout.addWidget(subtitle)
-        return widget
-    
     def _on_logout(self) -> None:
         if confirm_action(self, "Вы действительно хотите выйти из учетной записи?"):
             self.logout_requested = True

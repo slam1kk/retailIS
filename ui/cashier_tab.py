@@ -2,6 +2,7 @@ from decimal import Decimal
 import pymysql
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
+
     QAbstractItemView,
     QComboBox,
     QDoubleSpinBox,
@@ -16,7 +17,6 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-
 import db
 from ui.dialogs import confirm_action, show_error
 
@@ -197,7 +197,7 @@ class CashierTab(QWidget):
         if confirm_action(self, "Очистить текущий состав чека?"):
             self.cart.clear()
             self._refresh_cart_table()
-            
+
     def _on_checkout(self) -> None:
         if not self.cart:
             show_error(self, "Добавьте хотя бы один товар в чек.")

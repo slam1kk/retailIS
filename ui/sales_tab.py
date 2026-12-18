@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
 import db
 from ui.dialogs import confirm_action, show_error
 
@@ -58,7 +59,6 @@ class SalesTab(QWidget):
         self.sales_table.setHorizontalHeaderLabels(
             ["№", "Дата", "Кассир", "Оплата", "Сумма", "Статус"]
         )
-
         self.sales_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.sales_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.sales_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -131,7 +131,7 @@ class SalesTab(QWidget):
             return None
         sale_id = item.data(Qt.ItemDataRole.UserRole)
         return next((s for s in self.sales if s["sale_id"] == sale_id), None)
-    
+
     def _on_sale_selected(self) -> None:
         sale = self._get_selected_sale()
         if not sale:
@@ -156,7 +156,7 @@ class SalesTab(QWidget):
             self.items_table.setItem(row, 2, price_item)
         if self.is_admin:
             self.cancel_btn.setEnabled(not bool(sale["is_cancelled"]))
-            
+
     def _on_cancel_sale(self) -> None:
         sale = self._get_selected_sale()
         if not sale:

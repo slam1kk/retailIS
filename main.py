@@ -14,13 +14,13 @@ def main() -> int:
         login_dialog = LoginWindow()
         if login_dialog.exec() != LoginWindow.DialogCode.Accepted or not login_dialog.user:
             return 0
-        
+
         window = MainWindow(user=login_dialog.user)
         window.show()
         app.exec()
 
         if not window.logout_requested:
             return 0
-        
+
 if __name__ == "__main__":
     sys.exit(main())
