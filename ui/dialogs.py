@@ -9,7 +9,6 @@ def show_error(parent: QWidget | None, text: str, title: str = "Ошибка") -
     box.setDefaultButton(ok_btn)
     box.exec()
 
-
 def confirm_action(parent: QWidget | None, text: str, title: str = "Подтверждение") -> bool:
     box = QMessageBox(parent)
     box.setIcon(QMessageBox.Icon.Warning)

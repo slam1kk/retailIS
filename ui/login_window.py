@@ -11,7 +11,6 @@ from PyQt6.QtWidgets import (
 import config
 import db
 
-
 class LoginWindow(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -57,8 +56,7 @@ class LoginWindow(QDialog):
         self.login_button.setMinimumHeight(34)
         self.login_button.clicked.connect(self._on_login)
         layout.addWidget(self.login_button)
-
-        self.demo_seller_button = QPushButton("Войти как продавец (демо)")
+        self.demo_seller_button = QPushButton("Войти как продавец")
         self.demo_seller_button.setMinimumHeight(32)
         self.demo_seller_button.clicked.connect(self._on_demo_seller)
         layout.addWidget(self.demo_seller_button)
@@ -83,7 +81,7 @@ class LoginWindow(QDialog):
         if not login or not password:
             self.error_label.setText("Введите логин и пароль.")
             return
-
+        
         self.error_label.setText("")
         self.login_button.setEnabled(False)
         self.demo_seller_button.setEnabled(False)
@@ -105,6 +103,6 @@ class LoginWindow(QDialog):
             self.pass_input.clear()
             self.pass_input.setFocus()
             return
-
+        
         self.user = user
         self.accept()

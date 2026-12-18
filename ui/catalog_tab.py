@@ -23,7 +23,6 @@ from PyQt6.QtWidgets import (
 import db
 from ui.dialogs import confirm_action, show_error
 
-
 def _format_qty(val) -> str:
     d = Decimal(str(val))
     if d == d.to_integral_value():
@@ -134,7 +133,7 @@ class ProductDialog(QDialog):
         if self.category_combo.currentData() is None or self.unit_combo.currentData() is None:
             show_error(self, "Выберите категорию и единицу измерения.")
             return
-
+        
         self.accept()
 
     def get_data(self) -> dict:
@@ -148,7 +147,7 @@ class ProductDialog(QDialog):
             "category_id": int(self.category_combo.currentData()),
             "unit_id": int(self.unit_combo.currentData()),
         }
-
+    
 class NumericTableItem(QTableWidgetItem):
     def __init__(self, text: str, sort_value: float):
         super().__init__(text)
@@ -158,8 +157,7 @@ class NumericTableItem(QTableWidgetItem):
         if isinstance(other, NumericTableItem):
             return self._sort_value < other._sort_value
         return super().__lt__(other)
-
-
+    
 class CatalogTab(QWidget):
     def __init__(self, user: dict, parent=None):
         super().__init__(parent)
@@ -245,7 +243,7 @@ class CatalogTab(QWidget):
         except pymysql.MySQLError as exc:
             show_error(self, f"Не удалось загрузить справочники из БД: {exc}")
             return
-
+        
         current_cat = self.category_filter.currentData()
         self.category_filter.blockSignals(True)
         self.category_filter.clear()
@@ -267,7 +265,7 @@ class CatalogTab(QWidget):
         except pymysql.MySQLError as exc:
             show_error(self, f"Ошибка загрузки каталога товаров: {exc}")
             return
-
+        
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(self.products))
 
@@ -320,7 +318,7 @@ class CatalogTab(QWidget):
             if p["product_id"] == product_id:
                 return p
         return None
-
+    
     def _on_add(self) -> None:
         dialog = ProductDialog(self.categories, self.units, parent=self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
@@ -348,7 +346,7 @@ class CatalogTab(QWidget):
             show_error(self, f"Не удалось изменить товар: {msg}")
             return
         self.load_products()
-
+        
     def _on_delete(self) -> None:
         product = self._get_selected_product()
         if not product:

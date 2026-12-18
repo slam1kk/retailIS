@@ -11,11 +11,12 @@ from PyQt6.QtWidgets import (
 )
 
 import config
+from ui.cashier_tab import CashierTab
 from ui.catalog_tab import CatalogTab
 from ui.dialogs import confirm_action
+from ui.sales_tab import SalesTab
 
 class MainWindow(QMainWindow):
-
     def __init__(self, user: dict, parent=None):
         super().__init__(parent)
         self.user = user
@@ -37,16 +38,11 @@ class MainWindow(QMainWindow):
 
         self.tabs = QTabWidget()
         self.catalog_tab = CatalogTab(self.user)
+        self.cashier_tab = CashierTab(self.user, on_data_changed=self._on_data_changed)
+        self.sales_tab = SalesTab(self.user, on_data_changed=self._on_data_changed)
         self.tabs.addTab(self.catalog_tab, "Каталог товаров")
-        self.tabs.addTab(
-            self._create_placeholder("Касса", "Оформление чеков будет добавлено в коммите 3."),
-            "Касса",
-        )
-        self.tabs.addTab(
-            self._create_placeholder("Журнал чеков", "Архив продаж будет добавлен в коммите 3."),
-            "Журнал чеков",
-        )
-
+        self.tabs.addTab(self.cashier_tab, "Касса")
+        self.tabs.addTab(self.sales_tab, "Журнал чеков")
         if self.is_admin:
             self.tabs.addTab(
                 self._create_placeholder("Поставки", "Накладные и спецификации будут добавлены в коммите 4."),
@@ -85,6 +81,12 @@ class MainWindow(QMainWindow):
         self.setStatusBar(self.status_bar)
         self.status_bar.showMessage(f"БД подключена: {config.DB_NAME}")
 
+    def _on_data_changed(self, message: str = "") -> None:
+        self.catalog_tab.load_products()
+        self.sales_tab.load_sales()
+        if message:
+            self.status_bar.showMessage(message, 5000)
+
     def _create_placeholder(self, heading: str, text: str) -> QWidget:
         widget = QWidget()
         layout = QVBoxLayout(widget)
@@ -100,7 +102,7 @@ class MainWindow(QMainWindow):
         subtitle.setStyleSheet("color: #6b7280;")
         layout.addWidget(subtitle)
         return widget
-
+    
     def _on_logout(self) -> None:
         if confirm_action(self, "Вы действительно хотите выйти из учетной записи?"):
             self.logout_requested = True
