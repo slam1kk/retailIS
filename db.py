@@ -489,7 +489,7 @@ def create_sale(user_id: int, payment_type_id: int, items: list[dict]) -> str:
     finally:
         conn.close()
 
-def get_sales(search: str = "") -> list[dict]:
+def get_sales(search: str = "", status: str | None = None) -> list[dict]:
     sql = """
         SELECT s.sale_id,
                s.receipt_number,
@@ -509,6 +509,10 @@ def get_sales(search: str = "") -> list[dict]:
         sql += " AND (s.receipt_number LIKE %s OR e.full_name LIKE %s)"
         like_val = f"%{text}%"
         params.extend([like_val, like_val])
+    if status == "active":
+        sql += " AND s.is_cancelled = 0"
+    elif status == "cancelled":
+        sql += " AND s.is_cancelled = 1"
     sql += " ORDER BY s.sold_at DESC, s.sale_id DESC"
 
     conn = get_connection()
@@ -660,9 +664,11 @@ def get_revenue_report(date_from: str, date_to: str) -> list[dict]:
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("START TRANSACTION READ ONLY")
             cur.execute(sql, (date_from, date_to))
-            return list(cur.fetchall())
+            rows = list(cur.fetchall())
+            conn.rollback()
+            return rows
     finally:
         conn.close()
 
@@ -684,9 +690,11 @@ def get_top_products_report(date_from: str, date_to: str) -> list[dict]:
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("START TRANSACTION READ ONLY")
             cur.execute(sql, (date_from, date_to))
-            return list(cur.fetchall())
+            rows = list(cur.fetchall())
+            conn.rollback()
+            return rows
     finally:
         conn.close()
 
@@ -704,8 +712,10 @@ def get_deficit_report() -> list[dict]:
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
+            cur.execute("START TRANSACTION READ ONLY")
             cur.execute(sql)
-            return list(cur.fetchall())
+            rows = list(cur.fetchall())
+            conn.rollback()
+            return rows
     finally:
         conn.close()

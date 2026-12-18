@@ -314,7 +314,7 @@ class AnalyticsTab(QWidget):
         file_path, selected_filter = QFileDialog.getSaveFileName(
             self,
             "Сохранить отчет",
-            "report.xlsx",
+            "отчет.xlsx",
             "Excel (*.xlsx);;CSV (*.csv)",
         )
         if not file_path:

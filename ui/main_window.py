@@ -41,8 +41,11 @@ class MainWindow(QMainWindow):
 
         self.tabs = QTabWidget()
 
-        self.catalog_tab = CatalogTab(self.user)
         self.cashier_tab = CashierTab(self.user, on_data_changed=self._on_data_changed)
+        self.catalog_tab = CatalogTab(
+            self.user,
+            on_catalog_changed=self.cashier_tab.reload_suggestions,
+        )
         self.sales_tab = SalesTab(self.user, on_data_changed=self._on_data_changed)
 
         self.tabs.addTab(self.catalog_tab, "Каталог товаров")
@@ -82,6 +85,8 @@ class MainWindow(QMainWindow):
 
     def _on_data_changed(self, message: str = "") -> None:
         self.catalog_tab.load_products()
+        self.catalog_tab._update_completer()
+        self.cashier_tab.reload_suggestions()
         self.sales_tab.load_sales()
         if message:
             self.status_bar.showMessage(message, 5000)
