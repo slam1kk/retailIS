@@ -1,8 +1,9 @@
 import csv
 import re
 from decimal import Decimal
+
 import pymysql
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -26,14 +27,17 @@ from PyQt6.QtWidgets import (
 import db
 from ui.dialogs import confirm_action, show_error
 
+
 def _format_qty(val) -> str:
     d = Decimal(str(val))
     if d == d.to_integral_value():
         return str(int(d))
     return f"{d.normalize():.3f}".rstrip("0").rstrip(".")
 
+
 def _format_price(val) -> str:
     return f"{Decimal(str(val)):,.2f} ₽".replace(",", " ").replace(".", ",")
+
 
 class ProductDialog(QDialog):
     def __init__(self, categories: list[dict], units: list[dict], product: dict | None = None, parent=None):
@@ -151,6 +155,7 @@ class ProductDialog(QDialog):
             "unit_id": int(self.unit_combo.currentData()),
         }
 
+
 class NumericTableItem(QTableWidgetItem):
     def __init__(self, text: str, sort_value: float):
         super().__init__(text)
@@ -160,6 +165,7 @@ class NumericTableItem(QTableWidgetItem):
         if isinstance(other, NumericTableItem):
             return self._sort_value < other._sort_value
         return super().__lt__(other)
+
 
 class CatalogTab(QWidget):
     def __init__(self, user: dict, on_catalog_changed=None, parent=None):
@@ -268,7 +274,7 @@ class CatalogTab(QWidget):
     def _on_suggestion_picked(self, text: str) -> None:
         article = self.suggestion_map.get(text)
         if article:
-            self.search_input.setText(article)
+            QTimer.singleShot(0, lambda: self.search_input.setText(article))
 
     def reload_all(self) -> None:
         try:
@@ -293,7 +299,8 @@ class CatalogTab(QWidget):
         self._update_completer()
 
     def load_products(self) -> None:
-        search = self.search_input.text()
+        raw_search = self.search_input.text().strip()
+        search = self.suggestion_map.get(raw_search, raw_search)
         category_id = self.category_filter.currentData()
         try:
             self.products = db.get_products(search=search, category_id=category_id)

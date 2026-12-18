@@ -1,6 +1,7 @@
 from decimal import Decimal
+
 import pymysql
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QTimer, Qt
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -21,14 +22,17 @@ from PyQt6.QtWidgets import (
 import db
 from ui.dialogs import confirm_action, show_error
 
+
 def _format_qty(val) -> str:
     d = Decimal(str(val))
     if d == d.to_integral_value():
         return str(int(d))
     return f"{d.normalize():.3f}".rstrip("0").rstrip(".")
 
+
 def _format_money(val) -> str:
     return f"{Decimal(str(val)):,.2f} ₽".replace(",", " ").replace(".", ",")
+
 
 class CashierTab(QWidget):
     def __init__(self, user: dict, on_data_changed=None, parent=None):
@@ -168,10 +172,11 @@ class CashierTab(QWidget):
     def _on_suggestion_picked(self, text: str) -> None:
         article = self.suggestion_map.get(text)
         if article:
-            self.search_input.setText(article)
+            QTimer.singleShot(0, lambda: self.search_input.setText(article))
 
     def _on_add_to_cart(self) -> None:
         query = self.search_input.text().strip()
+        query = self.suggestion_map.get(query, query)
         if not query:
             show_error(self, "Введите наименование, артикул или штрихкод товара.")
             return
@@ -245,11 +250,13 @@ class CashierTab(QWidget):
             self.table.setItem(row, 3, sum_item)
 
             rm_btn = QPushButton("×")
-            rm_btn.setFixedWidth(30)
+            rm_btn.setStyleSheet("padding: 0px; font-weight: bold;")
+            rm_btn.setFixedWidth(32)
             pid = item["product_id"]
             rm_btn.clicked.connect(lambda _, p_id=pid: self._remove_row(p_id))
             self.table.setCellWidget(row, 4, rm_btn)
 
+        self.table.resizeColumnToContents(3)
         self.total_label.setText(_format_money(total))
 
     def _on_clear(self) -> None:
